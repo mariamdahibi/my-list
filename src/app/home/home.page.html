@@ -1,0 +1,177 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>My List Pro</ion-title>
+
+    <ion-button slot="end" fill="clear" (click)="toggleTheme()">
+      <ion-icon [name]="darkMode ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding app-content">
+  <div class="page-header">
+    <div>
+      <h1>Mes tâches</h1>
+      <p>Version professionnelle avec actions avancées</p>
+    </div>
+
+    <div class="stats">
+      <ion-badge color="primary">{{ totalTasks() }} total</ion-badge>
+      <ion-badge color="warning">{{ remainingTasks() }} en cours</ion-badge>
+      <ion-badge color="success">{{ completedTasks() }} terminée(s)</ion-badge>
+      <ion-badge color="medium">{{ archivedTasksCount() }} archivée(s)</ion-badge>
+    </div>
+  </div>
+
+  <ion-card>
+    <ion-card-content>
+      <div class="form-row">
+        <ion-item lines="none" class="task-input">
+          <ion-input
+            [(ngModel)]="newTask"
+            placeholder="Ajouter une nouvelle tâche"
+            (keyup.enter)="addTask()">
+          </ion-input>
+        </ion-item>
+
+        <ion-button (click)="addTask()">
+          <ion-icon name="add-outline" slot="start"></ion-icon>
+          Ajouter
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-searchbar
+        [(ngModel)]="searchText"
+        placeholder="Rechercher une tâche">
+      </ion-searchbar>
+
+      <ion-segment [(ngModel)]="filter">
+        <ion-segment-button value="all">
+          <ion-icon name="list-outline"></ion-icon>
+          <ion-label>Toutes</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="active">
+          <ion-icon name="add-outline"></ion-icon>
+          <ion-label>En cours</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="done">
+          <ion-icon name="checkmark-done-outline"></ion-icon>
+          <ion-label>Terminées</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="archived">
+          <ion-icon name="archive-outline"></ion-icon>
+          <ion-label>Archivées</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      <div class="action-buttons">
+        <ion-button color="success" fill="outline" (click)="markAllAsDone()">
+          <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+          Tout terminer
+        </ion-button>
+
+        <ion-button color="danger" fill="outline" (click)="clearCompleted()">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Supprimer terminées
+        </ion-button>
+
+        <ion-button color="medium" fill="outline" (click)="resetTasks()">
+          <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+          Réinitialiser
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-list lines="full" *ngIf="filteredTasks().length > 0">
+        <ion-item
+          *ngFor="let task of filteredTasks(); trackBy: trackByTaskId"
+          class="task-item">
+
+          <ion-checkbox
+            slot="start"
+            [checked]="task.done"
+            (ionChange)="toggleTask(task)">
+          </ion-checkbox>
+
+          <ion-label [class.done]="task.done">
+            <div class="task-top-line">
+              <span>{{ task.title }}</span>
+
+              <ion-button fill="clear" size="small" (click)="toggleFavorite(task)">
+                <ion-icon
+                  [name]="task.favorite ? 'heart' : 'heart-outline'"
+                  [class.favorite-icon]="task.favorite">
+                </ion-icon>
+              </ion-button>
+            </div>
+
+            <div class="task-meta">
+              <ion-badge [color]="getPriorityColor(task.priority)">
+                {{ getPriorityLabel(task.priority) }}
+              </ion-badge>
+
+              <ion-badge color="tertiary" *ngIf="task.dueDate">
+                {{ task.dueDate }}
+              </ion-badge>
+
+              <ion-badge color="medium" *ngIf="task.archived">
+                Archivée
+              </ion-badge>
+            </div>
+          </ion-label>
+
+          <div class="task-actions">
+            <ion-button fill="clear" color="primary">
+              <ion-icon name="create-outline"></ion-icon>
+            </ion-button>
+
+            <ion-button fill="clear" color="secondary">
+              <ion-icon name="share-social-outline"></ion-icon>
+            </ion-button>
+
+            <ion-button fill="clear" color="warning">
+              <ion-icon name="checkmark-done-outline"></ion-icon>
+            </ion-button>
+
+            <ion-button fill="clear" color="tertiary">
+              <ion-icon name="calendar-outline"></ion-icon>
+            </ion-button>
+
+            <ion-button fill="clear" color="medium" (click)="toggleArchive(task)">
+              <ion-icon name="archive-outline"></ion-icon>
+            </ion-button>
+
+            <ion-button fill="clear" color="danger" (click)="deleteTask(task.id)">
+              <ion-icon name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-item>
+      </ion-list>
+
+      <div class="empty-state" *ngIf="filteredTasks().length === 0">
+        <ion-icon name="close-circle-outline"></ion-icon>
+        <p>Aucune tâche trouvée.</p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="addTask()">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
